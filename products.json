@@ -1,0 +1,101 @@
+[
+  {
+    "id": "p_001",
+    "name": "Eco-Friendly Smartphone Pro",
+    "brand": "EcoTech",
+    "price": 999.00,
+    "category": "Electronics",
+    "specs": { "display": "6.7-inch OLED", "battery": "5000mAh", "storage": "256GB" },
+    "stock": 30,
+    "description": "Our flagship 'Pro' model featuring a recycled aluminum body and 48MP triple camera system.",
+    "warranty": "2 years"
+  },
+  {
+    "id": "p_101",
+    "name": "Smartphone Pro Max",
+    "brand": "TechNova",
+    "price": 1099.99,
+    "category": "Electronics",
+    "specs": { "chip": "A18 Bionic", "ram": "12GB", "storage": "256GB" },
+    "stock": 45,
+    "description": "The flagship Pro model with a 120Hz OLED screen.",
+    "warranty": "2 years"
+  },
+  {
+    "id": "p_102",
+    "name": "LiteTab 10",
+    "brand": "ViewSonic",
+    "price": 299.50,
+    "category": "Electronics",
+    "specs": { "screen": "10.1 inch", "battery": "7000mAh" },
+    "stock": 12,
+    "description": "Budget-friendly tablet for students.",
+    "warranty": "1 year"
+  },
+  {
+    "id": "p_201",
+    "name": "Precision Espresso Maker",
+    "brand": "BaristaPro",
+    "price": 549.00,
+    "category": "Home & Kitchen",
+    "specs": { "pressure": "15 Bar", "tank_size": "2L" },
+    "stock": 8,
+    "description": "Professional grade espresso machine for home use.",
+    "warranty": "3 years"
+  },
+  {
+    "id": "p_202",
+    "name": "AirFryer 5000",
+    "brand": "KitchenGenie",
+    "price": 129.99,
+    "category": "Home & Kitchen",
+    "specs": { "capacity": "5.5L", "modes": 8 },
+    "stock": 120,
+    "description": "Rapid air technology for healthy frying.",
+    "warranty": "2 years"
+  },
+  {
+    "id": "p_301",
+    "name": "IronLift Dumbbell Set",
+    "brand": "FitGear",
+    "price": 89.00,
+    "category": "Fitness",
+    "specs": { "weight": "20kg", "material": "Cast Iron" },
+    "stock": 25,
+    "description": "Adjustable dumbbell set with rubber grip.",
+    "warranty": "5 years"
+  },
+  {
+    "id": "p_302",
+    "name": "ZenMat Pro",
+    "brand": "YogiLife",
+    "price": 45.00,
+    "category": "Fitness",
+    "specs": { "thickness": "6mm", "grip": "Non-slip" },
+    "stock": 200,
+    "description": "Eco-friendly natural rubber yoga mat.",
+    "warranty": "1 year"
+  },
+  {
+    "id": "p_401",
+    "name": "TrailBlazer 2-Person Tent",
+    "brand": "SummitRidge",
+    "price": 185.00,
+    "category": "Outdoor",
+    "specs": { "weight": "2.1kg", "seasons": 3 },
+    "stock": 15,
+    "description": "Ultra-lightweight backpacking tent.",
+    "warranty": "2 years"
+  },
+  {
+    "id": "p_501",
+    "name": "ErgoDesk Ultra",
+    "brand": "OfficeMax",
+    "price": 399.00,
+    "category": "Office",
+    "specs": { "height": "Adjustable", "motor": "Dual" },
+    "stock": 30,
+    "description": "Electric standing desk with memory presets.",
+    "warranty": "5 years"
+  }
+]
