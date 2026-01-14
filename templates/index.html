@@ -764,6 +764,7 @@
                 <div class="message-avatar">🤖</div>
                 <div class="message-content">
                     <div class="message-bubble">
+                        ${escapeHtml(content).replace(/\n/g, '<br>')}
             `;
             
             if (reasoning && toolName) {
@@ -776,7 +777,6 @@
             }
             
             html += `
-                        ${escapeHtml(content).replace(/\n/g, '<br>')}
                     </div>
                 </div>
             `;
@@ -868,6 +868,7 @@
                 <div class="message-avatar">🤖</div>
                 <div class="message-content">
                     <div class="message-bubble">
+                        ${content.replace(/\n/g, '<br>')}
             `;
             
             if (reasoning && toolName) {
@@ -880,7 +881,6 @@
             }
             
             html += `
-                        ${content.replace(/\n/g, '<br>')}
                     </div>
                 </div>
             `;
@@ -946,38 +946,69 @@
 
         async function processUserMessage(message) {
             const lowerMessage = message.toLowerCase();
+            let hasProcessed = false;
             
-            if (lowerMessage.includes('all orders') || lowerMessage.includes('list orders') || lowerMessage.includes('show orders')) {
-                await listAllOrders();
-            }
-            else if (lowerMessage.includes('product') || lowerMessage.includes('catalog') || lowerMessage.includes('items')) {
-                await listProducts();
-            }
-            else if (lowerMessage.includes('help') || lowerMessage.includes('what can you do')) {
-                showHelp();
-            }
-            else if (lowerMessage.includes('search') || lowerMessage.includes('find')) {
-                const searchQuery = message.replace(/search|find/gi, '').trim();
-                if (searchQuery) {
-                    await searchOrders(searchQuery);
-                } else {
-                    addBotMessage("What would you like me to search for? You can search by customer name or email.");
-                }
-            }
-            else if (lowerMessage.includes('track') || lowerMessage.includes('status')) {
+            // Check for order tracking (track, status, or 5-digit order ID)
+            if (lowerMessage.includes('track') || lowerMessage.includes('status') || /\d{5}/.test(message)) {
                 const orderIdMatch = message.match(/#?(\d{5})/);
                 if (orderIdMatch) {
                     await trackOrder(orderIdMatch[1]);
-                } else {
-                    addBotMessage("I'd be happy to help you track your order! Please provide your order ID (e.g., 12345, 12346, or 12347).");
+                    hasProcessed = true;
                 }
             }
-            else if (/\d{5}/.test(message)) {
-                const orderIdMatch = message.match(/(\d{5})/);
-                await trackOrder(orderIdMatch[1]);
+            
+            // Check for product price/cost queries
+            if (lowerMessage.includes('price') || lowerMessage.includes('cost') || lowerMessage.includes('how much')) {
+                // Extract the product name from the message
+                // Remove order-related parts and clean up the query
+                let productQuery = message
+                    .replace(/price|cost|how much|of|the|is|what's|whats/gi, '')
+                    .replace(/order\s*#?\d{5}/gi, '')  // Remove order references
+                    .replace(/status\s*of\s*order\s*#?\d{5}/gi, '')  // Remove status order references
+                    .replace(/and\s*what'?s\s*the\s*status/gi, '')  // Remove "and what's the status"
+                    .replace(/and\s*status/gi, '')  // Remove "and status"
+                    .replace(/[?,.!]/g, '')  // Remove punctuation
+                    .replace(/'/g, '')  // Remove quotes
+                    .replace(/"/g, '')  // Remove double quotes
+                    .replace(/\s+/g, ' ')  // Normalize whitespace
+                    .trim();
+                
+                if (productQuery) {
+                    await searchProducts(productQuery);
+                    hasProcessed = true;
+                }
             }
-            else {
-                addBotMessage("I'm not sure I understood that. Here's what I can help with:\n• Track an order (say \"track order 12345\")\n• List all orders\n• Show products\n• Search for orders");
+            
+            // Check for all orders listing
+            if (lowerMessage.includes('all orders') || lowerMessage.includes('list orders') || lowerMessage.includes('show orders')) {
+                await listAllOrders();
+                hasProcessed = true;
+            }
+            
+            // Check for product listing
+            if (lowerMessage.includes('product') || lowerMessage.includes('catalog') || lowerMessage.includes('items')) {
+                await listProducts();
+                hasProcessed = true;
+            }
+            
+            // Check for help
+            if (lowerMessage.includes('help') || lowerMessage.includes('what can you do')) {
+                showHelp();
+                hasProcessed = true;
+            }
+            
+            // Check for search/find (for orders)
+            if (lowerMessage.includes('search') || lowerMessage.includes('find')) {
+                const searchQuery = message.replace(/search|find/gi, '').trim();
+                if (searchQuery) {
+                    await searchOrders(searchQuery);
+                    hasProcessed = true;
+                }
+            }
+            
+            // Fallback: try to search for products if nothing else matched
+            if (!hasProcessed) {
+                await searchProducts(message);
             }
         }
 
@@ -1093,6 +1124,35 @@
                 }
             } catch (error) {
                 addBotMessage("Error searching orders. Please try again.");
+            }
+        }
+
+        async function searchProducts(query) {
+            try {
+                const response = await fetch(`${API_BASE}/products/search?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                
+                if (data.results && data.results.length > 0) {
+                    let resultsText = `Found ${data.count} product(s) matching "${query}":\n\n`;
+                    
+                    data.results.forEach(product => {
+                        resultsText += `${product.name}\n`;
+                        resultsText += `Price: $${product.price.toFixed(2)}\n`;
+                        resultsText += `Category: ${product.category}\n`;
+                        resultsText += `Warranty: ${product.warranty}\n`;
+                        resultsText += `In Stock: ${product.quantity} units\n\n`;
+                    });
+                    
+                    addBotMessage(resultsText, data.reasoning, data.tool_name);
+                } else {
+                    addBotMessage(
+                        `No products found matching "${query}". Try searching for specific products like "pro", "smartphone", "laptop", or "watch".`,
+                        data.reasoning || 'No matching products found',
+                        data.tool_name || 'searchProducts'
+                    );
+                }
+            } catch (error) {
+                addBotMessage("Error searching products. Please try again.");
             }
         }
 

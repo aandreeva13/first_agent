@@ -8,7 +8,7 @@ from flask import Flask, jsonify, request, render_template_string
 from flask_cors import CORS
 import json
 from datetime import datetime
-from agent_tools import getOrderStatus, checkProductQuantity, listAllOrders, listAllProducts, searchOrders
+from agent_tools import getOrderStatus, checkProductQuantity, listAllOrders, listAllProducts, searchOrders, searchProducts
 
 app = Flask(__name__)
 CORS(app)
@@ -251,6 +251,17 @@ def search():
         })
     
     return jsonify({"results": transformed_results, "count": len(transformed_results), "reasoning": result.reasoning, "tool_name": result.tool_name})
+
+@app.route('/api/products/search', methods=['GET'])
+def search_products():
+    """Search products by name, brand, or category"""
+    query = request.args.get('q', '')
+    if not query:
+        return jsonify({"error": "Search query required"}), 400
+    
+    result = searchProducts(query)
+    
+    return jsonify({"results": result.data, "count": len(result.data), "reasoning": result.reasoning, "tool_name": result.tool_name})
 
 if __name__ == '__main__':
     print("Starting Order Tracking Server...")

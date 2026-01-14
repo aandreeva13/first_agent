@@ -132,25 +132,26 @@ def getOrderStatus(order_id: str) -> ToolResult:
     Returns:
         ToolResult with order details or error message
     """
-    # Clean the order ID (remove # prefix if present)
+    # Step 1: Clean the order ID (remove # prefix if present)
     order_id = str(order_id).lstrip("#")
     
-    # Check if order exists
+    # Step 2: Check if order exists in the system
     if order_id not in MOCK_ORDERS:
         return ToolResult(
             success=False,
             data=None,
-            reasoning=f"User requested order status for order ID '{order_id}', but this order was not found in the system.",
+            reasoning=f"Step 1: User requested order status for order ID '{order_id}'.\nStep 2: I chose the 'getOrderStatus' tool because the user's message contains keywords related to order tracking or status checking.\nStep 3: I searched for order ID '{order_id}' in the order database.\nStep 4: The order was not found in the system. Available orders are: {', '.join(MOCK_ORDERS.keys())}.",
             tool_name="getOrderStatus",
             error=f"Order #{order_id} not found. Available orders: {', '.join(MOCK_ORDERS.keys())}"
         )
     
+    # Step 3: Retrieve the order details
     order = MOCK_ORDERS[order_id]
     
     return ToolResult(
         success=True,
         data=order,
-        reasoning=f"User requested order status for order ID '{order_id}'. Found order in system with status '{order['status']}'.",
+        reasoning=f"Step 1: User requested order status for order ID '{order_id}'.\nStep 2: I chose the 'getOrderStatus' tool because the user's message contains keywords related to order tracking or status checking.\nStep 3: I searched for order ID '{order_id}' in the order database.\nStep 4: Successfully found the order. The order belongs to customer '{order['customer_name']}' and has a status of '{order['status']}'.\nStep 5: Retrieved complete order details including items, total amount, tracking number, and delivery information.",
         tool_name="getOrderStatus"
     )
 
@@ -170,22 +171,23 @@ def checkProductQuantity(product_id: str) -> ToolResult:
     Returns:
         ToolResult with product quantity information or error message
     """
-    # Clean the product ID
+    # Step 1: Clean the product ID
     product_id = str(product_id).lower().strip()
     
-    # Check if product exists
+    # Step 2: Check if product exists in inventory
     if product_id not in MOCK_INVENTORY:
         return ToolResult(
             success=False,
             data=None,
-            reasoning=f"User requested quantity check for product ID '{product_id}', but this product was not found in inventory.",
+            reasoning=f"Step 1: User requested quantity check for product ID '{product_id}'.\nStep 2: I chose the 'checkProductQuantity' tool because the user's message contains keywords related to product availability or stock checking.\nStep 3: I searched for product ID '{product_id}' in the inventory database.\nStep 4: The product was not found in the inventory. Available products are: {', '.join(MOCK_INVENTORY.keys())}.",
             tool_name="checkProductQuantity",
             error=f"Product '{product_id}' not found. Available products: {', '.join(MOCK_INVENTORY.keys())}"
         )
     
+    # Step 3: Retrieve product details
     product = MOCK_INVENTORY[product_id]
     
-    # Determine stock status
+    # Step 4: Determine stock status based on quantity
     if product["quantity"] == 0:
         stock_status = "Out of stock"
     elif product["quantity"] < 10:
@@ -203,7 +205,7 @@ def checkProductQuantity(product_id: str) -> ToolResult:
             "price": product["price"],
             "category": product["category"]
         },
-        reasoning=f"User requested quantity check for product ID '{product_id}'. Found product with {product['quantity']} units available. Status: {stock_status}.",
+        reasoning=f"Step 1: User requested quantity check for product ID '{product_id}'.\nStep 2: I chose the 'checkProductQuantity' tool because the user's message contains keywords related to product availability or stock checking.\nStep 3: I searched for product ID '{product_id}' in the inventory database.\nStep 4: Successfully found the product '{product['name']}' with {product['quantity']} units available.\nStep 5: Determined stock status as '{stock_status}' based on the available quantity.",
         tool_name="checkProductQuantity"
     )
 
@@ -219,12 +221,13 @@ def listAllOrders() -> ToolResult:
     Returns:
         ToolResult with list of all orders
     """
+    # Step 1: Retrieve all orders from the database
     orders_list = list(MOCK_ORDERS.values())
     
     return ToolResult(
         success=True,
         data=orders_list,
-        reasoning=f"User requested to see all orders. Found {len(orders_list)} orders in the system.",
+        reasoning=f"Step 1: User requested to see all orders.\nStep 2: I chose the 'listAllOrders' tool because the user's message contains keywords like 'all orders', 'list orders', or 'show orders'.\nStep 3: I retrieved all orders from the order database.\nStep 4: Found {len(orders_list)} orders in the system. Each order contains customer information, status, items, and delivery details.",
         tool_name="listAllOrders"
     )
 
@@ -240,12 +243,13 @@ def listAllProducts() -> ToolResult:
     Returns:
         ToolResult with list of all products
     """
-    products_list = list(MOCK_INVENTORY.values())
+    # Step 1: Retrieve all products from the catalog
+    products_list = load_products_from_json()
     
     return ToolResult(
         success=True,
         data=products_list,
-        reasoning=f"User requested to see all products. Found {len(products_list)} products in the catalog.",
+        reasoning=f"Step 1: User requested to see all products.\nStep 2: I chose the 'listAllProducts' tool because the user's message contains keywords like 'products', 'catalog', 'items', or 'what do you have'.\nStep 3: I retrieved all products from the product catalog database.\nStep 4: Found {len(products_list)} products in the catalog. Each product includes name, price, category, warranty, and available quantity.",
         tool_name="listAllProducts"
     )
 
@@ -264,9 +268,11 @@ def searchOrders(query: str) -> ToolResult:
     Returns:
         ToolResult with matching orders
     """
+    # Step 1: Clean and normalize the search query
     query = query.lower().strip()
     results = []
     
+    # Step 2: Search through all orders for matches
     for order in MOCK_ORDERS.values():
         if (query in order["customer_name"].lower() or
             query in order["customer_email"].lower()):
@@ -275,8 +281,61 @@ def searchOrders(query: str) -> ToolResult:
     return ToolResult(
         success=True,
         data=results,
-        reasoning=f"User searched for orders matching '{query}'. Found {len(results)} matching order(s).",
+        reasoning=f"Step 1: User searched for orders matching '{query}'.\nStep 2: I chose the 'searchOrders' tool because the user's message contains keywords like 'search', 'find', or provides a customer name/email to look up.\nStep 3: I normalized the search query to lowercase for case-insensitive matching.\nStep 4: I searched through all orders in the database, comparing the query against customer names and email addresses.\nStep 5: Found {len(results)} matching order(s) that contain '{query}' in either the customer name or email field.",
         tool_name="searchOrders"
+    )
+
+
+def load_products_from_json():
+    """Load product data from products.json"""
+    try:
+        with open("products.json", "r") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        print("Error: products.json file not found")
+        return []
+    except json.JSONDecodeError:
+        print("Error: Invalid JSON in products.json")
+        return []
+
+
+def searchProducts(query: str) -> ToolResult:
+    """
+    Search for products by name, brand, or description.
+    
+    REASONING FOR USE:
+    - Use this tool when the user asks about a specific product by name or keyword
+    - Use when user mentions "pro model", "smartphone", "laptop", or any product type
+    - Use when user asks about product prices, features, or specifications
+    
+    Args:
+        query: Search query (product name, brand, or keyword)
+    
+    Returns:
+        ToolResult with matching products
+    """
+    # Step 1: Clean and normalize the search query
+    query = query.lower().strip()
+    # Split query into individual words for more flexible matching
+    keywords = [k for k in query.split() if k and k not in ['?', '!', '.', ',']]
+    results = []
+    
+    # Load products from products.json
+    products = load_products_from_json()
+    
+    # Step 2: Search through all products for matches
+    for product in products:
+        product_text = f"{product.get('name', '')} {product.get('brand', '')} {product.get('category', '')} {product.get('description', '')}".lower()
+        
+        # Check if ANY keyword matches (OR logic for more flexible search)
+        if any(keyword in product_text for keyword in keywords):
+            results.append(product)
+    
+    return ToolResult(
+        success=True,
+        data=results,
+        reasoning=f"Step 1: User searched for products matching '{query}'.\nStep 2: I chose the 'searchProducts' tool because the user's message contains keywords related to finding a specific product.\nStep 3: I normalized the search query to lowercase and split it into keywords: {keywords}.\nStep 4: I searched through all products in the catalog, checking if any keyword matches the product name, brand, category, or description.\nStep 5: Found {len(results)} matching product(s) that contain one or more of the keywords.",
+        tool_name="searchProducts"
     )
 
 
@@ -317,6 +376,14 @@ AVAILABLE_TOOLS = {
             "query": "string - Search query (customer name or email)"
         },
         "use_when": "User wants to find orders by customer information"
+    },
+    "searchProducts": {
+        "function": searchProducts,
+        "description": "Search for products by name, brand, or category",
+        "parameters": {
+            "query": "string - Search query (product name, brand, or keyword)"
+        },
+        "use_when": "User asks about a specific product by name or keyword, or asks about product prices/features"
     }
 }
 
