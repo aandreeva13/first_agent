@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Support Bot</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --chat-bg: #f9f9f9;
+            --header-bg: #ffffff;
+            --header-border: #e5e5e5;
+            --bot-msg-bg: #e5e5e5;
+            --user-msg-bg: #007bff;
+            --bot-text: #333333;
+            --user-text: #ffffff;
+            --input-bg: #ffffff;
+            --input-border: #e5e5e5;
+            --input-text: #333333;
+            --send-btn-bg: #007bff;
+            --send-btn-hover: #0056b3;
+            --toggle-btn: #666666;
+            --toggle-btn-hover: #333333;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1e1e1e;
+            --chat-bg: #252525;
+            --header-bg: #1e1e1e;
+            --header-border: #333333;
+            --bot-msg-bg: #3a3a3a;
+            --user-msg-bg: #4a90e2;
+            --bot-text: #e0e0e0;
+            --user-text: #ffffff;
+            --input-bg: #2a2a2a;
+            --input-border: #444444;
+            --input-text: #e0e0e0;
+            --send-btn-bg: #4a90e2;
+            --send-btn-hover: #357abd;
+            --toggle-btn: #aaaaaa;
+            --toggle-btn-hover: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--bot-text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 700px;
+            height: 100vh;
+            max-height: 900px;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background-color: var(--header-bg);
+            border-bottom: 1px solid var(--header-border);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bot-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: var(--toggle-btn);
+            padding: 5px;
+            border-radius: 50%;
+            transition: color 0.3s, background-color 0.3s;
+        }
+
+        .theme-toggle:hover {
+            color: var(--toggle-btn-hover);
+            background-color: var(--chat-bg);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background-color: var(--chat-bg);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            display: flex;
+            max-width: 80%;
+        }
+
+        .message.bot {
+            align-self: flex-start;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-content {
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .message.bot .message-content {
+            background-color: var(--bot-msg-bg);
+            color: var(--bot-text);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user .message-content {
+            background-color: var(--user-msg-bg);
+            color: var(--user-text);
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-input-area {
+            padding: 15px 20px;
+            background-color: var(--header-bg);
+            border-top: 1px solid var(--header-border);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--input-border);
+            border-radius: 24px;
+            font-size: 0.95rem;
+            background-color: var(--input-bg);
+            color: var(--input-text);
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .chat-input:focus {
+            border-color: var(--send-btn-bg);
+        }
+
+        .chat-input::placeholder {
+            color: #999;
+        }
+
+        [data-theme="dark"] .chat-input::placeholder {
+            color: #666;
+        }
+
+        .send-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 24px;
+            background-color: var(--send-btn-bg);
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .send-btn:hover {
+            background-color: var(--send-btn-hover);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        [data-theme="dark"] .chat-messages::-webkit-scrollbar-thumb {
+            background: #555;
+        }
+
+        @media (max-width: 600px) {
+            .chat-container {
+                height: 100vh;
+                max-height: none;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="bot-name">Customer Support Bot</div>
+            <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <!-- Messages will be added here dynamically -->
+        </div>
+
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Type your message..." onkeypress="handleKeyPress(event)">
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let conversationHistory = [];
+
+        // Initialize theme from localStorage
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.getElementById('themeToggle').textContent = '☀️';
+            }
+        }
+
+        // Toggle between light and dark mode
+        function toggleTheme() {
+            const html = document.documentElement;
+            const toggleBtn = document.getElementById('themeToggle');
+            
+            if (html.getAttribute('data-theme') === 'dark') {
+                html.removeAttribute('data-theme');
+                toggleBtn.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                toggleBtn.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Initialize chat with welcome message
+        window.onload = function() {
+            initTheme();
+            addBotMessage("Hello! How can I help you today?");
+        };
+
+        function addBotMessage(content) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            
+            messageDiv.innerHTML = `
+                <div class="message-content">${content.replace(/\n/g, '<br>')}</div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            conversationHistory.push({
+                role: 'bot',
+                content: content
+            });
+        }
+
+        function addBotMessageWithReasoning(content, reasoning, toolName) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    <div style="font-size: 0.8rem; color: #888; margin-bottom: 8px; font-style: italic; border-bottom: 1px solid #ddd; padding-bottom: 6px;">
+                        <span style="font-weight: 600; color: #667eea;">[Tool: ${toolName}]</span> 🤔 ${reasoning}
+                    </div>
+                    ${content.replace(/\n/g, '<br>')}
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            conversationHistory.push({
+                role: 'bot',
+                content: content,
+                reasoning: reasoning,
+                tool_name: toolName
+            });
+        }
+
+        function addUserMessage(content) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user';
+            
+            messageDiv.innerHTML = `
+                <div class="message-content">${content}</div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            conversationHistory.push({
+                role: 'user',
+                content: content
+            });
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addUserMessage(message);
+            input.value = '';
+            
+            // Process the message
+            setTimeout(() => {
+                processUserMessage(message);
+            }, 500);
+        }
+
+        async function processUserMessage(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            // Check for list all orders (must be before 'order' check)
+            if (lowerMessage.includes('all orders') || lowerMessage.includes('list orders') || lowerMessage.includes('show orders')) {
+                await listAllOrders();
+            }
+            // Check for products
+            else if (lowerMessage.includes('product') || lowerMessage.includes('catalog') || lowerMessage.includes('items')) {
+                await listProducts();
+            }
+            // Check for help
+            else if (lowerMessage.includes('help') || lowerMessage.includes('what can you do')) {
+                showHelp();
+            }
+            // Check for search
+            else if (lowerMessage.includes('search') || lowerMessage.includes('find')) {
+                const searchQuery = message.replace(/search|find/gi, '').trim();
+                if (searchQuery) {
+                    await searchOrders(searchQuery);
+                } else {
+                    addBotMessage("What would you like me to search for? You can search by customer name or email.");
+                }
+            }
+            // Check for order tracking requests
+            else if (lowerMessage.includes('track') || lowerMessage.includes('status')) {
+                const orderIdMatch = message.match(/#?(\d{5})/);
+                if (orderIdMatch) {
+                    await trackOrder(orderIdMatch[1]);
+                } else {
+                    addBotMessage("I'd be happy to help you track your order! Please provide your order ID (e.g., 12345, 12346, or 12347).");
+                }
+            }
+            // Try to find order ID in message
+            else if (/\d{5}/.test(message)) {
+                const orderIdMatch = message.match(/(\d{5})/);
+                await trackOrder(orderIdMatch[1]);
+            }
+            // Default response
+            else {
+                addBotMessage("I'm not sure I understood that. Here's what I can help with:\n• Track an order (say \"track order 12345\")\n• List all orders\n• Show products\n• Search for orders");
+            }
+        }
+
+        async function trackOrder(orderId) {
+            try {
+                const response = await fetch(`${API_BASE}/orders/${encodeURIComponent(orderId)}`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const order = data.order;
+                    const reasoning = data.reasoning;
+                    const toolName = data.tool_name;
+                    
+                    let itemsText = order.items.map(item =>
+                        `• ${item.product_name} × ${item.quantity} - $${item.subtotal.toFixed(2)}`
+                    ).join('\n');
+                    
+                    const orderText = `Order #${order.order_id}\n\n` +
+                        `Customer: ${order.customer}\n` +
+                        `Status: ${order.status}\n` +
+                        `Order Date: ${order.order_date}\n` +
+                        `Est. Delivery: ${order.estimated_delivery}\n` +
+                        `Tracking: ${order.tracking_number || 'Pending'}\n\n` +
+                        `Items:\n${itemsText}\n\n` +
+                        `Total: $${order.total_amount.toFixed(2)}`;
+                    
+                    addBotMessageWithReasoning(orderText, reasoning, toolName);
+                } else {
+                    const data = await response.json();
+                    addBotMessageWithReasoning(
+                        `Order #${orderId} not found. Please check the order ID and try again.\n\nAvailable orders: 12345, 12346, 12347`,
+                        data.reasoning || 'Order not found in system',
+                        data.tool_name || 'getOrderStatus'
+                    );
+                }
+            } catch (error) {
+                addBotMessage("Error connecting to server. Please try again.");
+            }
+        }
+
+        async function listAllOrders() {
+            try {
+                const response = await fetch(`${API_BASE}/orders`);
+                const data = await response.json();
+                
+                if (data.orders && data.orders.length > 0) {
+                    let ordersText = `Found ${data.orders.length} orders:\n\n`;
+                    
+                    data.orders.forEach(order => {
+                        ordersText += `Order #${order.order_id}\n`;
+                        ordersText += `Customer: ${order.customer}\n`;
+                        ordersText += `Status: ${order.status}\n`;
+                        ordersText += `Date: ${order.order_date}\n`;
+                        ordersText += `Total: $${order.total_amount.toFixed(2)}\n\n`;
+                    });
+                    
+                    addBotMessageWithReasoning(ordersText, data.reasoning, data.tool_name);
+                } else {
+                    addBotMessage("No orders found in the system.");
+                }
+            } catch (error) {
+                addBotMessage("Error loading orders. Please try again.");
+            }
+        }
+
+        async function listProducts() {
+            try {
+                const response = await fetch(`${API_BASE}/products`);
+                const data = await response.json();
+                
+                if (data.products && data.products.length > 0) {
+                    let productsText = `Here are our available products (${data.products.length} items):\n\n`;
+                    
+                    data.products.forEach(product => {
+                        productsText += `${product.name}\n`;
+                        productsText += `Price: $${product.price.toFixed(2)}\n`;
+                        productsText += `Category: ${product.category}\n`;
+                        productsText += `Warranty: ${product.warranty}\n\n`;
+                    });
+                    
+                    addBotMessageWithReasoning(productsText, data.reasoning, data.tool_name);
+                } else {
+                    addBotMessage("No products found in the catalog.");
+                }
+            } catch (error) {
+                addBotMessage("Error loading products. Please try again.");
+            }
+        }
+
+        async function searchOrders(query) {
+            try {
+                const response = await fetch(`${API_BASE}/search?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                
+                if (data.results && data.results.length > 0) {
+                    let resultsText = `Found ${data.count} order(s) matching "${query}":\n\n`;
+                    
+                    data.results.forEach(order => {
+                        resultsText += `Order #${order.order_id}\n`;
+                        resultsText += `Customer: ${order.customer}\n`;
+                        resultsText += `Email: ${order.email}\n`;
+                        resultsText += `Status: ${order.status}\n`;
+                        resultsText += `Total: $${order.total_amount.toFixed(2)}\n\n`;
+                    });
+                    
+                    addBotMessageWithReasoning(resultsText, data.reasoning, data.tool_name);
+                } else {
+                    addBotMessageWithReasoning(
+                        `No orders found matching "${query}"`,
+                        data.reasoning || 'No matching orders found',
+                        data.tool_name || 'searchOrders'
+                    );
+                }
+            } catch (error) {
+                addBotMessage("Error searching orders. Please try again.");
+            }
+        }
+
+        function showHelp() {
+            const helpText = `How can I help you?\n\n` +
+                `Track an Order:\n` +
+                `• "Track order 12345"\n` +
+                `• "What's the status of order #12346?"\n\n` +
+                `List Orders:\n` +
+                `• "Show me all orders"\n` +
+                `• "List my orders"\n\n` +
+                `Search Orders:\n` +
+                `• "Search for John"\n` +
+                `• "Find orders by email"\n\n` +
+                `View Products:\n` +
+                `• "Show me products"\n` +
+                `• "What products do you have?"`;
+            
+            addBotMessage(helpText);
+        }
+    </script>
+</body>
+</html>
