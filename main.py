@@ -1,16 +1,32 @@
-# This is a sample Python script.
+from __future__ import annotations
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+import json
 
-
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
+from support_bot.factory import build_support_bot
 
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
+def main() -> None:
+    bot = build_support_bot()
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+    print("SupportBot (refactored) — type 'exit' to quit")
+    while True:
+        user_message = input("> ").strip()
+        if not user_message:
+            continue
+        if user_message.lower() in {"exit", "quit"}:
+            break
+
+        state = bot.run(user_message)
+        print(state.final_answer or "")
+
+        # Optional debug output for the lab
+        debug = {
+            "plan": state.plan.__dict__ if state.plan else None,
+            "tool": state.tool_result.to_dict() if state.tool_result else None,
+            "context": state.context,
+        }
+        print("\n[debug]\n" + json.dumps(debug, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()

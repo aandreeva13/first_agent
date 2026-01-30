@@ -1,1183 +1,130 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" class="">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Customer Support Bot</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
-        :root {
-            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --glass-bg: rgba(255, 255, 255, 0.1);
-            --glass-border: rgba(255, 255, 255, 0.2);
-            --text-primary: #ffffff;
-            --text-secondary: rgba(255, 255, 255, 0.7);
-            --user-msg-bg: rgba(102, 126, 234, 0.3);
-            --bot-msg-bg: rgba(255, 255, 255, 0.15);
-            --input-bg: rgba(255, 255, 255, 0.1);
-            --input-border: rgba(255, 255, 255, 0.3);
-            --send-btn-bg: #ffffff;
-            --send-btn-text: #667eea;
-            --reasoning-bg: rgba(0, 0, 0, 0.2);
-            --tool-badge-bg: rgba(102, 126, 234, 0.5);
-            --sidebar-bg: rgba(0, 0, 0, 0.3);
-            --card-bg: rgba(255, 255, 255, 0.1);
-        }
-
-        [data-theme="light"] {
-            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            --glass-bg: rgba(255, 255, 255, 0.7);
-            --glass-border: rgba(255, 255, 255, 0.5);
-            --text-primary: #1a1a2e;
-            --text-secondary: #4a4a6a;
-            --user-msg-bg: rgba(102, 126, 234, 0.15);
-            --bot-msg-bg: rgba(255, 255, 255, 0.8);
-            --input-bg: rgba(255, 255, 255, 0.9);
-            --input-border: rgba(102, 126, 234, 0.3);
-            --send-btn-bg: #667eea;
-            --send-btn-text: #ffffff;
-            --reasoning-bg: rgba(102, 126, 234, 0.1);
-            --tool-badge-bg: rgba(102, 126, 234, 0.2);
-            --sidebar-bg: rgba(255, 255, 255, 0.5);
-            --card-bg: rgba(255, 255, 255, 0.6);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: var(--bg-gradient);
-            color: var(--text-primary);
-            height: 100vh;
-            display: flex;
-            overflow: hidden;
-            min-height: 100vh;
-        }
-
-        .sidebar {
-            width: 280px;
-            background: var(--sidebar-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-right: 1px solid var(--glass-border);
-            display: flex;
-            flex-direction: column;
-            padding: 20px;
-            transition: all 0.3s ease;
-        }
-
-        .logo {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 30px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .new-chat-btn {
-            width: 100%;
-            padding: 14px 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border: none;
-            border-radius: 12px;
-            color: white;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-        }
-
-        .new-chat-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
-        }
-
-        .sidebar-section {
-            margin-top: 30px;
-        }
-
-        .sidebar-title {
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--text-secondary);
-            margin-bottom: 15px;
-        }
-
-        .sidebar-item {
-            padding: 12px 16px;
-            border-radius: 10px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 0.9rem;
-            transition: all 0.2s ease;
-            margin-bottom: 5px;
-        }
-
-        .sidebar-item:hover {
-            background: var(--glass-bg);
-            transform: translateX(5px);
-        }
-
-        .sidebar-item.active {
-            background: var(--glass-bg);
-        }
-
-        .sidebar-item-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            background: var(--glass-bg);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1rem;
-        }
-
-        .main-content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px 30px;
-            background: var(--glass-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--glass-border);
-        }
-
-        .header-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 10px;
-        }
-
-        .action-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            color: var(--text-primary);
-            font-size: 1.1rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s ease;
-        }
-
-        .action-btn:hover {
-            background: var(--card-bg);
-            transform: scale(1.05);
-        }
-
-        .chat-container {
-            flex: 1;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            padding: 20px;
-            scroll-behavior: smooth;
-        }
-
-        .welcome-screen {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 40px;
-        }
-
-        .welcome-icon {
-            font-size: 4rem;
-            margin-bottom: 20px;
-            animation: float 3s ease-in-out infinite;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-
-        .welcome-title {
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin-bottom: 10px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .welcome-subtitle {
-            font-size: 1.1rem;
-            color: var(--text-secondary);
-            margin-bottom: 40px;
-        }
-
-        .suggestion-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-            max-width: 700px;
-            width: 100%;
-        }
-
-        .suggestion-card {
-            padding: 20px;
-            background: var(--card-bg);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid var(--glass-border);
-            border-radius: 16px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .suggestion-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-            border-color: rgba(102, 126, 234, 0.5);
-        }
-
-        .suggestion-icon {
-            font-size: 1.5rem;
-            margin-bottom: 10px;
-        }
-
-        .suggestion-title {
-            font-weight: 600;
-            margin-bottom: 5px;
-            font-size: 0.95rem;
-        }
-
-        .suggestion-desc {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-        }
-
-        .messages-container {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            padding-bottom: 120px;
-            max-width: 900px;
-            margin: 0 auto;
-            width: 100%;
-        }
-
-        .message {
-            display: flex;
-            gap: 15px;
-            animation: slideIn 0.3s ease-out;
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .message.user {
-            flex-direction: row-reverse;
-        }
-
-        .message-avatar {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            flex-shrink: 0;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-        }
-
-        .message.bot .message-avatar {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        }
-
-        .message.user .message-avatar {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-        }
-
-        .message-content {
-            flex: 1;
-            max-width: 70%;
-        }
-
-        .message-bubble {
-            padding: 16px 20px;
-            border-radius: 18px;
-            line-height: 1.6;
-            font-size: 0.95rem;
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-        }
-
-        .message.bot .message-bubble {
-            background: var(--bot-msg-bg);
-            border: 1px solid var(--glass-border);
-            border-bottom-left-radius: 6px;
-        }
-
-        .message.user .message-bubble {
-            background: var(--user-msg-bg);
-            border: 1px solid var(--glass-border);
-            border-bottom-right-radius: 6px;
-        }
-
-        .reasoning-section {
-            background: var(--reasoning-bg);
-            border-radius: 12px;
-            padding: 12px 16px;
-            margin-bottom: 12px;
-            font-size: 0.85rem;
-            border: 1px solid var(--glass-border);
-        }
-
-        .tool-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--tool-badge-bg);
-            color: white;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 0.75rem;
-            margin-bottom: 8px;
-        }
-
-        .reasoning-text {
-            color: var(--text-secondary);
-            font-style: italic;
-        }
-
-        .input-area {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            padding: 20px 30px 30px;
-            background: linear-gradient(180deg, transparent, rgba(0,0,0,0.1) 30%);
-        }
-
-        .input-container {
-            max-width: 900px;
-            margin: 0 auto;
-        }
-
-        .input-wrapper {
-            display: flex;
-            align-items: flex-end;
-            background: var(--input-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--input-border);
-            border-radius: 20px;
-            padding: 8px 8px 8px 20px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-            transition: all 0.3s ease;
-        }
-
-        .input-wrapper:focus-within {
-            border-color: #667eea;
-            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
-        }
-
-        .chat-input {
-            flex: 1;
-            border: none;
-            background: transparent;
-            font-size: 1rem;
-            color: var(--text-primary);
-            outline: none;
-            resize: none;
-            max-height: 150px;
-            min-height: 24px;
-            line-height: 1.5;
-            font-family: inherit;
-        }
-
-        .chat-input::placeholder {
-            color: var(--text-secondary);
-        }
-
-        .send-btn {
-            width: 44px;
-            height: 44px;
-            border-radius: 14px;
-            background: var(--send-btn-bg);
-            color: var(--send-btn-text);
-            border: none;
-            cursor: pointer;
-            font-size: 1.1rem;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-left: 10px;
-        }
-
-        .send-btn:hover {
-            transform: scale(1.1);
-        }
-
-        .send-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .chat-container::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .chat-container::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        .chat-container::-webkit-scrollbar-thumb {
-            background: var(--glass-border);
-            border-radius: 3px;
-        }
-
-        .chat-container::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.4);
-        }
-
-        @media (max-width: 768px) {
-            .sidebar {
-                position: fixed;
-                left: -280px;
-                top: 0;
-                bottom: 0;
-                z-index: 1000;
-            }
-
-            .sidebar.open {
-                transform: translateX(280px);
-            }
-
-            .suggestion-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .welcome-title {
-                font-size: 2rem;
-            }
-
-            .message-content {
-                max-width: 85%;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SupportBot Dashboard</title>
+
+  <!-- Inter (Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind build output -->
+  <link rel="stylesheet" href="/static/tailwind.css" />
+
+  <!-- Markdown rendering (safe) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.min.js"></script>
+
+  <!-- Lucide icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
-<body>
-    <div class="sidebar">
-        <div class="logo">
-            <span>✨</span>
-            <span>SupportBot</span>
-        </div>
-        <button class="new-chat-btn" onclick="newChat()">
-            <span>+</span>
-            <span>New Chat</span>
-        </button>
-        <div class="sidebar-section">
-            <div class="sidebar-title">Recent</div>
-            <div id="recentChatsList"></div>
-        </div>
+<body class="min-h-screen">
+  <!-- Mobile topbar (2-column layout) -->
+  <div class="fixed top-4 left-4 right-4 z-50 hidden max-[980px]:flex items-center justify-between sb-panel px-3 py-2">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="h-9 w-9 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-white font-bold flex items-center justify-center shadow-sm">S</div>
+      <div class="min-w-0">
+        <div class="sb-title truncate">SupportBot</div>
+        <div class="text-[12px] font-semibold text-slate-500 dark:text-slate-400 truncate">Chat</div>
+      </div>
     </div>
 
-    <div class="main-content">
-        <div class="header">
-            <div class="header-title">Customer Support</div>
-            <div class="header-actions">
-                <button class="action-btn" onclick="toggleTheme()" id="themeToggle">🌙</button>
-            </div>
+    <button class="sb-icon-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+      <i data-lucide="moon" class="h-5 w-5"></i>
+    </button>
+  </div>
+
+  <div class="mx-auto max-w-[1440px] p-4 max-[980px]:pt-[88px]">
+    <div class="grid grid-cols-[420px_1fr] gap-4 max-[980px]:grid-cols-1" style="height: calc(100vh - 2rem);">
+      <!-- Left panel: Chat history -->
+      <section class="sb-panel p-4 flex flex-col min-h-0" aria-label="Chat history">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="sb-title">Chat history</div>
+            <div class="mt-1 text-[13px] font-medium text-slate-500 dark:text-slate-400" id="convCount"></div>
+          </div>
+          <button class="sb-primary-btn" onclick="newChat()" type="button">
+            <i data-lucide="plus" class="h-4 w-4"></i>
+            New chat
+          </button>
         </div>
 
-        <div class="chat-container" id="chatContainer">
-            <div class="welcome-screen" id="welcomeScreen">
-                <div class="welcome-icon">🤖</div>
-                <div class="welcome-title">Hello, I'm here to help!</div>
-                <div class="welcome-subtitle">How can I assist you today?</div>
-                <div class="suggestion-grid">
-                    <div class="suggestion-card" onclick="sendSuggestion('track order 12345')">
-                        <div class="suggestion-icon">📦</div>
-                        <div class="suggestion-title">Track Order</div>
-                        <div class="suggestion-desc">Check your order status</div>
-                    </div>
-                    <div class="suggestion-card" onclick="sendSuggestion('show me all orders')">
-                        <div class="suggestion-icon">📋</div>
-                        <div class="suggestion-title">View Orders</div>
-                        <div class="suggestion-desc">See your order history</div>
-                    </div>
-                    <div class="suggestion-card" onclick="sendSuggestion('show me products')">
-                        <div class="suggestion-icon">🛍️</div>
-                        <div class="suggestion-title">Browse Products</div>
-                        <div class="suggestion-desc">View available items</div>
-                    </div>
-                    <div class="suggestion-card" onclick="sendSuggestion('help')">
-                        <div class="suggestion-icon">❓</div>
-                        <div class="suggestion-title">Get Help</div>
-                        <div class="suggestion-desc">Learn what I can do</div>
-                    </div>
-                </div>
+        <div class="mt-4">
+          <div class="relative">
+            <div class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
+              <i data-lucide="search" class="h-4 w-4"></i>
             </div>
-            <div class="messages-container" id="messagesContainer"></div>
+            <input id="convSearch" class="sb-input pl-10" type="text" placeholder="Search conversations…" oninput="renderConversations()" />
+          </div>
         </div>
 
-        <div class="input-area">
-            <div class="input-container">
-                <div class="input-wrapper">
-                    <textarea 
-                        class="chat-input" 
-                        id="chatInput" 
-                        placeholder="Type your message..." 
-                        onkeydown="handleKeyDown(event)"
-                        rows="1"
-                    ></textarea>
-                    <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
-                </div>
+        <div class="mt-3 flex-1 min-h-0 overflow-auto overflow-x-hidden scrollbar-thin pr-1" id="recentChatsList" role="list"></div>
+      </section>
+
+      <!-- Right panel: Active chat -->
+      <main class="sb-panel flex flex-col min-h-0" aria-label="Chat thread">
+        <!-- Header -->
+        <header class="h-16 px-4 flex items-center justify-between gap-3 border-b border-slate-200/60 dark:border-slate-700/60">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="h-9 w-9 rounded-2xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-white font-extrabold flex items-center justify-center shadow-sm select-none" id="activeAvatar" aria-hidden="true">CS</div>
+            <div class="min-w-0">
+              <div class="text-[15px] font-semibold text-slate-900 dark:text-slate-100 truncate" id="activeCustomerName">Customer Support Bot</div>
+              <div class="mt-0.5 flex items-center gap-2 text-[12px] font-semibold text-slate-500 dark:text-slate-400">
+                <span class="inline-flex h-2 w-2 rounded-full bg-emerald-400" id="activeDot"></span>
+                <span id="activeStatus">Online</span>
+              </div>
             </div>
-        </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button class="sb-icon-btn" type="button" aria-label="Toggle theme" onclick="toggleTheme()"><i data-lucide="sun-moon" class="h-4 w-4"></i></button>
+          </div>
+        </header>
+
+        <!-- Messages -->
+        <section class="flex-1 min-h-0 overflow-auto scrollbar-thin p-4" id="chatContainer" aria-label="Messages">
+          <div class="mx-auto max-w-[920px] flex flex-col gap-3" id="messagesContainer"></div>
+          <div class="mx-auto max-w-[920px] mt-3 hidden" id="typingIndicator" aria-live="polite">
+            <div class="flex items-center gap-2">
+              <div class="sb-avatar" aria-hidden="true">B</div>
+              <div class="sb-bubble">
+                <div class="flex items-center gap-2">
+                  <span class="text-[13px] font-semibold text-slate-500 dark:text-slate-400">Typing</span>
+                  <span class="inline-flex gap-1">
+                    <span class="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.2s]"></span>
+                    <span class="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.1s]"></span>
+                    <span class="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce"></span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Composer -->
+        <footer class="border-t border-slate-200/60 dark:border-slate-700/60 p-4">
+          <div class="flex flex-wrap gap-2">
+            <button class="sb-chip" type="button" onclick="sendSuggestion('track order 12345')">Track order</button>
+            <button class="sb-chip" type="button" onclick="sendSuggestion('show me all orders')">View orders</button>
+            <button class="sb-chip" type="button" onclick="sendSuggestion('show me products')">Products</button>
+            <button class="sb-chip" type="button" onclick="sendSuggestion('help')">Help</button>
+          </div>
+
+          <div class="mt-3 grid grid-cols-[1fr_40px] gap-3 items-end">
+            <div class="rounded-2xl border border-slate-200/60 bg-white shadow-sm dark:bg-slate-900/40 dark:border-slate-700/60 px-3 py-2">
+              <textarea id="chatInput" class="w-full resize-none bg-transparent text-[14px] font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100 dark:placeholder:text-slate-500" placeholder="Type a message…" rows="1" onkeydown="handleKeyDown(event)"></textarea>
+            </div>
+            <button class="sb-primary-btn justify-center px-0" id="sendBtn" onclick="sendMessage()" type="button" aria-label="Send">
+              <i data-lucide="send" class="h-4 w-4"></i>
+            </button>
+          </div>
+        </footer>
+      </main>
     </div>
+  </div>
 
-    <script>
-        const API_BASE = '/api';
-        let conversationHistory = [];
-        let hasStartedChat = false;
-        let currentChatId = null;
-        const CHAT_HISTORY_KEY = 'chatHistory';
-        const MAX_RECENT_CHATS = 10;
-
-        // Chat History Management Functions
-        function getChatHistory() {
-            try {
-                const history = localStorage.getItem(CHAT_HISTORY_KEY);
-                return history ? JSON.parse(history) : [];
-            } catch (e) {
-                console.error('Error loading chat history:', e);
-                return [];
-            }
-        }
-
-        function saveChatHistory(history) {
-            try {
-                localStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(history));
-            } catch (e) {
-                console.error('Error saving chat history:', e);
-            }
-        }
-
-        function generateChatId() {
-            return 'chat_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-        }
-
-        function getChatTitle(messages) {
-            if (!messages || messages.length === 0) return 'New Chat';
-            
-            // Find the first user message to use as title
-            const firstUserMessage = messages.find(m => m.role === 'user');
-            if (firstUserMessage) {
-                const title = firstUserMessage.content.substring(0, 30);
-                return title.length < firstUserMessage.content.length ? title + '...' : title;
-            }
-            return 'New Chat';
-        }
-
-        function saveCurrentChat() {
-            if (conversationHistory.length === 0) return;
-            
-            const history = getChatHistory();
-            
-            if (currentChatId) {
-                // Update existing chat
-                const chatIndex = history.findIndex(c => c.id === currentChatId);
-                if (chatIndex !== -1) {
-                    history[chatIndex].messages = conversationHistory;
-                    history[chatIndex].title = getChatTitle(conversationHistory);
-                    history[chatIndex].updatedAt = new Date().toISOString();
-                    // Move to top
-                    const updatedChat = history.splice(chatIndex, 1)[0];
-                    history.unshift(updatedChat);
-                }
-            } else {
-                // Create new chat
-                const newChat = {
-                    id: generateChatId(),
-                    title: getChatTitle(conversationHistory),
-                    messages: conversationHistory,
-                    createdAt: new Date().toISOString(),
-                    updatedAt: new Date().toISOString()
-                };
-                history.unshift(newChat);
-                currentChatId = newChat.id;
-            }
-            
-            // Keep only the most recent chats
-            const trimmedHistory = history.slice(0, MAX_RECENT_CHATS);
-            saveChatHistory(trimmedHistory);
-            renderRecentChats();
-        }
-
-        function loadChatById(chatId) {
-            const history = getChatHistory();
-            const chat = history.find(c => c.id === chatId);
-            
-            if (chat) {
-                currentChatId = chatId;
-                conversationHistory = chat.messages;
-                hasStartedChat = true;
-                
-                // Clear and rebuild messages
-                document.getElementById('messagesContainer').innerHTML = '';
-                document.getElementById('welcomeScreen').style.display = 'none';
-                
-                // Re-render all messages
-                chat.messages.forEach(msg => {
-                    if (msg.role === 'user') {
-                        addUserMessageToDOM(msg.content);
-                    } else {
-                        addBotMessageToDOM(msg.content, msg.reasoning, msg.tool_name);
-                    }
-                });
-                
-                // Update active state in sidebar
-                updateActiveChatInSidebar(chatId);
-            }
-        }
-
-        function deleteChat(chatId, event) {
-            event.stopPropagation();
-            
-            const history = getChatHistory();
-            const filteredHistory = history.filter(c => c.id !== chatId);
-            saveChatHistory(filteredHistory);
-            
-            if (currentChatId === chatId) {
-                newChat();
-            }
-            
-            renderRecentChats();
-        }
-
-        function renderRecentChats() {
-            const history = getChatHistory();
-            const container = document.getElementById('recentChatsList');
-            
-            if (history.length === 0) {
-                container.innerHTML = '<div style="color: var(--text-secondary); font-size: 0.85rem; padding: 10px;">No recent chats</div>';
-                return;
-            }
-            
-            container.innerHTML = history.map(chat => `
-                <div class="sidebar-item ${chat.id === currentChatId ? 'active' : ''}" onclick="loadChatById('${chat.id}')">
-                    <div class="sidebar-item-icon">💬</div>
-                    <span style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(chat.title)}</span>
-                    <button onclick="deleteChat('${chat.id}', event)" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; opacity: 0.6; padding: 4px; font-size: 1rem;">×</button>
-                </div>
-            `).join('');
-        }
-
-        function updateActiveChatInSidebar(chatId) {
-            const items = document.querySelectorAll('.sidebar-item');
-            items.forEach(item => {
-                item.style.background = '';
-            });
-            
-            const activeItem = document.querySelector(`.sidebar-item[onclick*="${chatId}"]`);
-            if (activeItem) {
-                activeItem.style.background = 'var(--glass-bg)';
-            }
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        // DOM-only message rendering functions (for loading saved chats)
-        function addUserMessageToDOM(content) {
-            const messagesContainer = document.getElementById('messagesContainer');
-            const messageDiv = document.createElement('div');
-            messageDiv.className = 'message user';
-            
-            messageDiv.innerHTML = `
-                <div class="message-avatar">👤</div>
-                <div class="message-content">
-                    <div class="message-bubble">${escapeHtml(content)}</div>
-                </div>
-            `;
-            
-            messagesContainer.appendChild(messageDiv);
-            
-            const chatContainer = document.getElementById('chatContainer');
-            chatContainer.scrollTop = chatContainer.scrollHeight;
-        }
-
-        function addBotMessageToDOM(content, reasoning = null, toolName = null) {
-            const messagesContainer = document.getElementById('messagesContainer');
-            const messageDiv = document.createElement('div');
-            messageDiv.className = 'message bot';
-            
-            let html = `
-                <div class="message-avatar">🤖</div>
-                <div class="message-content">
-                    <div class="message-bubble">
-                        ${escapeHtml(content).replace(/\n/g, '<br>')}
-            `;
-            
-            if (reasoning && toolName) {
-                html += `
-                    <div class="reasoning-section">
-                        <span class="tool-badge">⚡ ${escapeHtml(toolName)}</span>
-                        <span class="reasoning-text">${escapeHtml(reasoning)}</span>
-                    </div>
-                `;
-            }
-            
-            html += `
-                    </div>
-                </div>
-            `;
-            
-            messageDiv.innerHTML = html;
-            messagesContainer.appendChild(messageDiv);
-            
-            const chatContainer = document.getElementById('chatContainer');
-            chatContainer.scrollTop = chatContainer.scrollHeight;
-        }
-
-        function initTheme() {
-            const savedTheme = localStorage.getItem('theme');
-            if (savedTheme === 'light') {
-                document.documentElement.setAttribute('data-theme', 'light');
-                document.getElementById('themeToggle').textContent = '🌙';
-            }
-        }
-
-        function toggleTheme() {
-            const html = document.documentElement;
-            const toggleBtn = document.getElementById('themeToggle');
-            
-            if (html.getAttribute('data-theme') === 'light') {
-                html.removeAttribute('data-theme');
-                toggleBtn.textContent = '🌙';
-                localStorage.setItem('theme', 'dark');
-            } else {
-                html.setAttribute('data-theme', 'light');
-                toggleBtn.textContent = '☀️';
-                localStorage.setItem('theme', 'light');
-            }
-        }
-
-        function autoResizeTextarea() {
-            const textarea = document.getElementById('chatInput');
-            textarea.style.height = 'auto';
-            textarea.style.height = Math.min(textarea.scrollHeight, 150) + 'px';
-        }
-
-        document.getElementById('chatInput').addEventListener('input', autoResizeTextarea);
-
-        function handleKeyDown(event) {
-            if (event.key === 'Enter' && !event.shiftKey) {
-                event.preventDefault();
-                sendMessage();
-            }
-        }
-
-        function sendSuggestion(text) {
-            document.getElementById('chatInput').value = text;
-            sendMessage();
-        }
-
-        function newChat() {
-            // Save current chat before starting new one
-            if (conversationHistory.length > 0) {
-                saveCurrentChat();
-            }
-            
-            conversationHistory = [];
-            hasStartedChat = false;
-            currentChatId = null;
-            document.getElementById('messagesContainer').innerHTML = '';
-            document.getElementById('welcomeScreen').style.display = 'flex';
-            renderRecentChats();
-        }
-
-        function loadChat(chatId) {
-            newChat();
-            if (chatId === 'order-12345') {
-                sendSuggestion('track order 12345');
-            } else if (chatId === 'products') {
-                sendSuggestion('show me products');
-            }
-        }
-
-        function hideWelcomeScreen() {
-            document.getElementById('welcomeScreen').style.display = 'none';
-        }
-
-        function addBotMessage(content, reasoning = null, toolName = null) {
-            hideWelcomeScreen();
-            const messagesContainer = document.getElementById('messagesContainer');
-            const messageDiv = document.createElement('div');
-            messageDiv.className = 'message bot';
-            
-            let html = `
-                <div class="message-avatar">🤖</div>
-                <div class="message-content">
-                    <div class="message-bubble">
-                        ${content.replace(/\n/g, '<br>')}
-            `;
-            
-            if (reasoning && toolName) {
-                html += `
-                    <div class="reasoning-section">
-                        <span class="tool-badge">⚡ ${toolName}</span>
-                        <span class="reasoning-text">${reasoning}</span>
-                    </div>
-                `;
-            }
-            
-            html += `
-                    </div>
-                </div>
-            `;
-            
-            messageDiv.innerHTML = html;
-            messagesContainer.appendChild(messageDiv);
-            
-            const chatContainer = document.getElementById('chatContainer');
-            chatContainer.scrollTop = chatContainer.scrollHeight;
-            
-            conversationHistory.push({
-                role: 'bot',
-                content: content,
-                reasoning: reasoning,
-                tool_name: toolName
-            });
-            
-            // Auto-save chat after each message
-            saveCurrentChat();
-        }
-
-        function addUserMessage(content) {
-            hideWelcomeScreen();
-            const messagesContainer = document.getElementById('messagesContainer');
-            const messageDiv = document.createElement('div');
-            messageDiv.className = 'message user';
-            
-            messageDiv.innerHTML = `
-                <div class="message-avatar">👤</div>
-                <div class="message-content">
-                    <div class="message-bubble">${content}</div>
-                </div>
-            `;
-            
-            messagesContainer.appendChild(messageDiv);
-            
-            const chatContainer = document.getElementById('chatContainer');
-            chatContainer.scrollTop = chatContainer.scrollHeight;
-            
-            conversationHistory.push({
-                role: 'user',
-                content: content
-            });
-            
-            // Auto-save chat after each message
-            saveCurrentChat();
-        }
-
-        function sendMessage() {
-            const input = document.getElementById('chatInput');
-            const message = input.value.trim();
-            
-            if (!message) return;
-            
-            addUserMessage(message);
-            input.value = '';
-            autoResizeTextarea();
-            
-            setTimeout(() => {
-                processUserMessage(message);
-            }, 500);
-        }
-
-        async function processUserMessage(message) {
-            const lowerMessage = message.toLowerCase();
-            let hasProcessed = false;
-            
-            // Check for order tracking (track, status, or 5-digit order ID)
-            if (lowerMessage.includes('track') || lowerMessage.includes('status') || /\d{5}/.test(message)) {
-                const orderIdMatch = message.match(/#?(\d{5})/);
-                if (orderIdMatch) {
-                    await trackOrder(orderIdMatch[1]);
-                    hasProcessed = true;
-                }
-            }
-            
-            // Check for product price/cost queries
-            if (lowerMessage.includes('price') || lowerMessage.includes('cost') || lowerMessage.includes('how much')) {
-                // Extract the product name from the message
-                // Remove order-related parts and clean up the query
-                let productQuery = message
-                    .replace(/price|cost|how much|of|the|is|what's|whats/gi, '')
-                    .replace(/order\s*#?\d{5}/gi, '')  // Remove order references
-                    .replace(/status\s*of\s*order\s*#?\d{5}/gi, '')  // Remove status order references
-                    .replace(/and\s*what'?s\s*the\s*status/gi, '')  // Remove "and what's the status"
-                    .replace(/and\s*status/gi, '')  // Remove "and status"
-                    .replace(/[?,.!]/g, '')  // Remove punctuation
-                    .replace(/'/g, '')  // Remove quotes
-                    .replace(/"/g, '')  // Remove double quotes
-                    .replace(/\s+/g, ' ')  // Normalize whitespace
-                    .trim();
-                
-                if (productQuery) {
-                    await searchProducts(productQuery);
-                    hasProcessed = true;
-                }
-            }
-            
-            // Check for all orders listing
-            if (lowerMessage.includes('all orders') || lowerMessage.includes('list orders') || lowerMessage.includes('show orders')) {
-                await listAllOrders();
-                hasProcessed = true;
-            }
-            
-            // Check for product listing
-            if (lowerMessage.includes('product') || lowerMessage.includes('catalog') || lowerMessage.includes('items')) {
-                await listProducts();
-                hasProcessed = true;
-            }
-            
-            // Check for help
-            if (lowerMessage.includes('help') || lowerMessage.includes('what can you do')) {
-                showHelp();
-                hasProcessed = true;
-            }
-            
-            // Check for search/find (for orders)
-            if (lowerMessage.includes('search') || lowerMessage.includes('find')) {
-                const searchQuery = message.replace(/search|find/gi, '').trim();
-                if (searchQuery) {
-                    await searchOrders(searchQuery);
-                    hasProcessed = true;
-                }
-            }
-            
-            // Fallback: try to search for products if nothing else matched
-            if (!hasProcessed) {
-                await searchProducts(message);
-            }
-        }
-
-        async function trackOrder(orderId) {
-            try {
-                const response = await fetch(`${API_BASE}/orders/${encodeURIComponent(orderId)}`);
-                
-                if (response.ok) {
-                    const data = await response.json();
-                    const order = data.order;
-                    const reasoning = data.reasoning;
-                    const toolName = data.tool_name;
-                    
-                    let itemsText = order.items.map(item => 
-                        `• ${item.product_name} × ${item.quantity} - $${item.subtotal.toFixed(2)}`
-                    ).join('\n');
-                    
-                    const orderText = `Order #${order.order_id}\n\n` +
-                        `Customer: ${order.customer}\n` +
-                        `Status: ${order.status}\n` +
-                        `Order Date: ${order.order_date}\n` +
-                        `Est. Delivery: ${order.estimated_delivery}\n` +
-                        `Tracking: ${order.tracking_number || 'Pending'}\n\n` +
-                        `Items:\n${itemsText}\n\n` +
-                        `Total: $${order.total_amount.toFixed(2)}`;
-                    
-                    addBotMessage(orderText, reasoning, toolName);
-                } else {
-                    const data = await response.json();
-                    addBotMessage(
-                        `Order #${orderId} not found. Please check the order ID and try again.\n\nAvailable orders: 12345, 12346, 12347`,
-                        data.reasoning || 'Order not found in system',
-                        data.tool_name || 'getOrderStatus'
-                    );
-                }
-            } catch (error) {
-                addBotMessage("Error connecting to server. Please try again.");
-            }
-        }
-
-        async function listAllOrders() {
-            try {
-                const response = await fetch(`${API_BASE}/orders`);
-                const data = await response.json();
-                
-                if (data.orders && data.orders.length > 0) {
-                    let ordersText = `Found ${data.orders.length} orders:\n\n`;
-                    
-                    data.orders.forEach(order => {
-                        ordersText += `Order #${order.order_id}\n`;
-                        ordersText += `Customer: ${order.customer}\n`;
-                        ordersText += `Status: ${order.status}\n`;
-                        ordersText += `Date: ${order.order_date}\n`;
-                        ordersText += `Total: $${order.total_amount.toFixed(2)}\n\n`;
-                    });
-                    
-                    addBotMessage(ordersText, data.reasoning, data.tool_name);
-                } else {
-                    addBotMessage("No orders found in the system.");
-                }
-            } catch (error) {
-                addBotMessage("Error loading orders. Please try again.");
-            }
-        }
-
-        async function listProducts() {
-            try {
-                const response = await fetch(`${API_BASE}/products`);
-                const data = await response.json();
-                
-                if (data.products && data.products.length > 0) {
-                    let productsText = `Here are our available products (${data.products.length} items):\n\n`;
-                    
-                    data.products.forEach(product => {
-                        productsText += `${product.name}\n`;
-                        productsText += `Price: $${product.price.toFixed(2)}\n`;
-                        productsText += `Category: ${product.category}\n`;
-                        productsText += `Warranty: ${product.warranty}\n\n`;
-                    });
-                    
-                    addBotMessage(productsText, data.reasoning, data.tool_name);
-                } else {
-                    addBotMessage("No products found in the catalog.");
-                }
-            } catch (error) {
-                addBotMessage("Error loading products. Please try again.");
-            }
-        }
-
-        async function searchOrders(query) {
-            try {
-                const response = await fetch(`${API_BASE}/search?q=${encodeURIComponent(query)}`);
-                const data = await response.json();
-                
-                if (data.results && data.results.length > 0) {
-                    let resultsText = `Found ${data.count} order(s) matching "${query}":\n\n`;
-                    
-                    data.results.forEach(order => {
-                        resultsText += `Order #${order.order_id}\n`;
-                        resultsText += `Customer: ${order.customer}\n`;
-                        resultsText += `Email: ${order.email}\n`;
-                        resultsText += `Status: ${order.status}\n`;
-                        resultsText += `Total: $${order.total_amount.toFixed(2)}\n\n`;
-                    });
-                    
-                    addBotMessage(resultsText, data.reasoning, data.tool_name);
-                } else {
-                    addBotMessage(
-                        `No orders found matching "${query}"`,
-                        data.reasoning || 'No matching orders found',
-                        data.tool_name || 'searchOrders'
-                    );
-                }
-            } catch (error) {
-                addBotMessage("Error searching orders. Please try again.");
-            }
-        }
-
-        async function searchProducts(query) {
-            try {
-                const response = await fetch(`${API_BASE}/products/search?q=${encodeURIComponent(query)}`);
-                const data = await response.json();
-                
-                if (data.results && data.results.length > 0) {
-                    let resultsText = `Found ${data.count} product(s) matching "${query}":\n\n`;
-                    
-                    data.results.forEach(product => {
-                        resultsText += `${product.name}\n`;
-                        resultsText += `Price: $${product.price.toFixed(2)}\n`;
-                        resultsText += `Category: ${product.category}\n`;
-                        resultsText += `Warranty: ${product.warranty}\n`;
-                        resultsText += `In Stock: ${product.quantity} units\n\n`;
-                    });
-                    
-                    addBotMessage(resultsText, data.reasoning, data.tool_name);
-                } else {
-                    addBotMessage(
-                        `No products found matching "${query}". Try searching for specific products like "pro", "smartphone", "laptop", or "watch".`,
-                        data.reasoning || 'No matching products found',
-                        data.tool_name || 'searchProducts'
-                    );
-                }
-            } catch (error) {
-                addBotMessage("Error searching products. Please try again.");
-            }
-        }
-
-        function showHelp() {
-            const helpText = `How can I help you?\n\n` +
-                `Track an Order:\n` +
-                `• "Track order 12345"\n` +
-                `• "What's the status of order #12346?"\n\n` +
-                `List Orders:\n` +
-                `• "Show me all orders"\n` +
-                `• "List my orders"\n\n` +
-                `Search Orders:\n` +
-                `• "Search for John"\n` +
-                `• "Find orders by email"\n\n` +
-                `View Products:\n` +
-                `• "Show me products"\n` +
-                `• "What products do you have?"`;
-            
-            addBotMessage(helpText);
-        }
-
-        window.onload = function() {
-            initTheme();
-            renderRecentChats();
-        };
-    </script>
+  <script src="/static/app.js"></script>
 </body>
 </html>

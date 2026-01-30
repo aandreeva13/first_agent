@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+/* Minimal project tokens via CSS vars (keeps markup clean, still Tailwind-first) */
+@layer base {
+  :root {
+    --sb-bg-from: 248 250 252; /* slate-50 */
+    --sb-bg-to: 239 246 255;   /* indigo-50 */
+    --sb-panel: 255 255 255;
+  }
+
+  html { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+
+  body {
+    @apply text-slate-900;
+    background: radial-gradient(1200px 700px at 20% 0%, rgb(99 102 241 / 0.10), transparent 60%),
+                radial-gradient(1000px 700px at 90% 20%, rgb(14 165 233 / 0.08), transparent 55%),
+                linear-gradient(180deg, rgb(var(--sb-bg-from)), rgb(var(--sb-bg-to)));
+  }
+
+  [data-theme="dark"] body {
+    @apply text-slate-100;
+    background: radial-gradient(1200px 700px at 20% 0%, rgb(99 102 241 / 0.18), transparent 60%),
+                radial-gradient(1000px 700px at 90% 20%, rgb(14 165 233 / 0.10), transparent 55%),
+                linear-gradient(180deg, rgb(2 6 23), rgb(3 7 18));
+  }
+}
+
+@layer components {
+  .sb-panel {
+    @apply bg-white border border-slate-200/60 shadow-sm rounded-2xl;
+  }
+
+  [data-theme="dark"] .sb-panel {
+    @apply bg-slate-900/40 border-slate-700/60;
+  }
+
+  .sb-section-label {
+    @apply text-[12px] uppercase tracking-wider font-semibold text-slate-500;
+  }
+
+  .sb-title {
+    @apply text-[18px] font-semibold text-slate-900;
+  }
+
+  [data-theme="dark"] .sb-title {
+    @apply text-slate-100;
+  }
+
+  .sb-muted {
+    @apply text-slate-500;
+  }
+
+  [data-theme="dark"] .sb-muted {
+    @apply text-slate-400;
+  }
+
+  .sb-icon-btn {
+    @apply h-9 w-9 inline-flex items-center justify-center rounded-xl border border-slate-200/60 bg-white text-slate-700 shadow-sm hover:bg-slate-50 active:bg-slate-100 transition;
+  }
+
+  [data-theme="dark"] .sb-icon-btn {
+    @apply bg-slate-900/40 border-slate-700/60 text-slate-200 hover:bg-slate-800/40 active:bg-slate-800/70;
+  }
+
+  .sb-primary-btn {
+    @apply h-10 px-3 inline-flex items-center gap-2 rounded-xl bg-indigo-600 text-white text-[14px] font-semibold shadow-sm hover:bg-indigo-700 active:bg-indigo-800 transition;
+  }
+
+  .sb-input {
+    @apply h-10 w-full rounded-xl border border-slate-200/60 bg-white px-3 text-[14px] font-medium text-slate-900 placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30;
+  }
+
+  [data-theme="dark"] .sb-input {
+    @apply bg-slate-900/40 border-slate-700/60 text-slate-100 placeholder:text-slate-500;
+  }
+
+  .sb-row {
+    @apply h-16 w-full rounded-2xl border border-transparent px-3 py-2 flex items-center gap-3 text-left hover:bg-slate-50 hover:border-slate-200/60 transition;
+  }
+
+  [data-theme="dark"] .sb-row {
+    @apply hover:bg-slate-800/30 hover:border-slate-700/60;
+  }
+
+  .sb-row.is-active {
+    @apply bg-indigo-50 border-indigo-100;
+  }
+
+  [data-theme="dark"] .sb-row.is-active {
+    @apply bg-indigo-500/10 border-indigo-500/20;
+  }
+
+  .sb-avatar {
+    @apply h-10 w-10 rounded-full bg-gradient-to-br from-indigo-600 to-cyan-500 text-white font-bold flex items-center justify-center shrink-0;
+  }
+
+  .sb-badge {
+    @apply inline-flex items-center justify-center h-5 min-w-5 px-2 rounded-full bg-indigo-600 text-white text-[12px] font-bold;
+  }
+
+  .sb-bubble {
+    @apply rounded-2xl border border-slate-200/60 bg-white px-4 py-3 text-[14px] leading-6 shadow-sm;
+    max-width: 70%;
+  }
+
+  [data-theme="dark"] .sb-bubble {
+    @apply bg-slate-900/40 border-slate-700/60;
+  }
+
+  .sb-bubble-user {
+    @apply bg-indigo-50 border-indigo-100;
+  }
+
+  [data-theme="dark"] .sb-bubble-user {
+    @apply bg-indigo-500/10 border-indigo-500/20;
+  }
+
+  .sb-chip {
+    @apply h-9 px-3 inline-flex items-center rounded-full border border-slate-200/60 bg-white text-[13px] font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition;
+  }
+
+  [data-theme="dark"] .sb-chip {
+    @apply bg-slate-900/40 border-slate-700/60 text-slate-200 hover:bg-slate-800/40;
+  }
+
+  .sb-kbd {
+    @apply font-mono text-[12px] px-2 py-1 rounded-lg border border-slate-200/60 bg-slate-50 text-slate-700;
+  }
+
+  [data-theme="dark"] .sb-kbd {
+    @apply bg-slate-800/50 border-slate-700/60 text-slate-200;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin::-webkit-scrollbar { width: 10px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: rgb(15 23 42 / 0.14);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  [data-theme="dark"] .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: rgb(226 232 240 / 0.18);
+    background-clip: content-box;
+  }
+}

@@ -8,10 +8,14 @@ from flask import Flask, jsonify, request, render_template_string
 from flask_cors import CORS
 import json
 from datetime import datetime
+
 from agent_tools import getOrderStatus, checkProductQuantity, listAllOrders, listAllProducts, searchOrders, searchProducts
+from support_bot.factory import build_support_bot
 
 app = Flask(__name__)
 CORS(app)
+
+SUPPORT_BOT = build_support_bot()
 
 # Sample order database
 ORDERS = {
@@ -170,14 +174,14 @@ def list_orders():
 def get_order(order_id):
     """Get order details by ID"""
     result = getOrderStatus(order_id)
-    
+
     if not result.success:
         return jsonify({"error": result.error, "reasoning": result.reasoning, "tool_name": result.tool_name}), 404
-    
+
     # Transform data to match expected format
     order_data = result.data
     products = load_products()
-    
+
     transformed_order = {
         "order_id": order_data["order_id"],
         "customer": order_data["customer_name"],
@@ -189,7 +193,7 @@ def get_order(order_id):
         "total_amount": order_data["total_amount"],
         "items": []
     }
-    
+
     # Transform items with product details
     for item in order_data["items"]:
         product = get_product_by_id(products, item["product_id"])
@@ -209,7 +213,7 @@ def get_order(order_id):
                 "price": item["price"],
                 "subtotal": item["quantity"] * item["price"]
             })
-    
+
     return jsonify({"order": transformed_order, "reasoning": result.reasoning, "tool_name": result.tool_name})
 
 @app.route('/api/products', methods=['GET'])
@@ -258,18 +262,47 @@ def search_products():
     query = request.args.get('q', '')
     if not query:
         return jsonify({"error": "Search query required"}), 400
-    
+
+    # Keep the existing tool endpoint (backwards compatible)
     result = searchProducts(query)
-    
+
     return jsonify({"results": result.data, "count": len(result.data), "reasoning": result.reasoning, "tool_name": result.tool_name})
+
+@app.route('/api/chat', methods=['POST'])
+def chat():
+    """Anatomy-of-an-Agent chat endpoint.
+
+    Request body: {"message": "..."}
+    Response: {"answer": "...", "debug": {"plan": ..., "tool": ...}}
+    """
+
+    payload = request.get_json(silent=True) or {}
+    message = str(payload.get('message', '')).strip()
+    if not message:
+        return jsonify({"error": "message is required"}), 400
+
+    state = SUPPORT_BOT.run(message)
+
+    return jsonify(
+        {
+            "answer": state.final_answer,
+            "debug": {
+                "plan": state.plan.__dict__ if state.plan else None,
+                "tool": state.tool_result.to_dict() if state.tool_result else None,
+                "context": state.context,
+            },
+        }
+    )
+
 
 if __name__ == '__main__':
     print("Starting Order Tracking Server...")
     print("Access the UI at: http://localhost:5000")
     print("API endpoints:")
-    print("  GET /api/orders - List all orders")
-    print("  GET /api/orders/<id> - Get order details")
-    print("  GET /api/products - List all products")
-    print("  GET /api/products/<id> - Get product details")
-    print("  GET /api/search?q=<query> - Search orders")
+    print("  GET  /api/orders - List all orders")
+    print("  GET  /api/orders/<id> - Get order details")
+    print("  GET  /api/products - List all products")
+    print("  GET  /api/products/<id> - Get product details")
+    print("  GET  /api/search?q=<query> - Search orders")
+    print("  POST /api/chat - Refactored SupportBot endpoint")
     app.run(debug=True, port=5000)
